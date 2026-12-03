@@ -26,14 +26,12 @@ package v3
 
 import (
 	"context"
-	"fmt"
+	"errors"
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 
 	pdoknlv3 "github.com/pdok/atom-operator/api/v3"
@@ -46,7 +44,7 @@ var atomlog = logf.Log.WithName("atom-resource")
 
 // SetupAtomWebhookWithManager registers the webhook for Atom in the manager.
 func SetupAtomWebhookWithManager(mgr ctrl.Manager) error {
-	return ctrl.NewWebhookManagedBy(mgr).For(&pdoknlv3.Atom{}).
+	return ctrl.NewWebhookManagedBy(mgr, &pdoknlv3.Atom{}).
 		WithValidator(&AtomCustomValidator{mgr.GetClient()}).
 		Complete()
 }
@@ -64,41 +62,35 @@ type AtomCustomValidator struct {
 	Client client.Client
 }
 
-var _ webhook.CustomValidator = &AtomCustomValidator{}
+var _ admission.Validator[*pdoknlv3.Atom] = &AtomCustomValidator{}
 
-// ValidateCreate implements webhook.CustomValidator so a webhook will be registered for the type Atom.
-func (v *AtomCustomValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	atom, ok := obj.(*pdoknlv3.Atom)
-	if !ok {
-		return nil, fmt.Errorf("expected a Atom object but got %T", obj)
+// ValidateCreate implements admission.Validator for Atom.
+func (v *AtomCustomValidator) ValidateCreate(_ context.Context, atom *pdoknlv3.Atom) (admission.Warnings, error) {
+	if atom == nil {
+		return nil, errors.New("expected a Atom object but got nil")
 	}
 	atomlog.Info("Validation for Atom upon creation", "name", atom.GetName())
 
 	return atom.ValidateCreate(v.Client)
 }
 
-// ValidateUpdate implements webhook.CustomValidator so a webhook will be registered for the type Atom.
-func (v *AtomCustomValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	atomlog.Info("reading newAtom")
-	atom, ok := newObj.(*pdoknlv3.Atom)
-	if !ok {
-		return nil, fmt.Errorf("expected a Atom object for the newObj but got %T", newObj)
+// ValidateUpdate implements admission.Validator for Atom.
+func (v *AtomCustomValidator) ValidateUpdate(_ context.Context, atomOld, atom *pdoknlv3.Atom) (admission.Warnings, error) {
+	if atom == nil {
+		return nil, errors.New("expected a new Atom object but got nil")
 	}
-	atomlog.Info("reading oldAtom")
-	atomOld, ok := oldObj.(*pdoknlv3.Atom)
-	if !ok {
-		return nil, fmt.Errorf("expected a Atom object for the oldObj but got %T", oldObj)
+	if atomOld == nil {
+		return nil, errors.New("expected an old Atom object but got nil")
 	}
 	atomlog.Info("Validation for Atom upon update", "name", atom.GetName())
 
 	return atom.ValidateUpdate(v.Client, atomOld)
 }
 
-// ValidateDelete implements webhook.CustomValidator so a webhook will be registered for the type Atom.
-func (v *AtomCustomValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	atom, ok := obj.(*pdoknlv3.Atom)
-	if !ok {
-		return nil, fmt.Errorf("expected a Atom object but got %T", obj)
+// ValidateDelete implements admission.Validator for Atom.
+func (v *AtomCustomValidator) ValidateDelete(_ context.Context, atom *pdoknlv3.Atom) (admission.Warnings, error) {
+	if atom == nil {
+		return nil, errors.New("expected an Atom object but got nil")
 	}
 	atomlog.Info("Validation for Atom upon deletion", "name", atom.GetName())
 

@@ -138,7 +138,3 @@ type AtomList struct {
 	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []Atom `json:"items"`
 }
-
-func init() {
-	SchemeBuilder.Register(&Atom{}, &AtomList{})
-}

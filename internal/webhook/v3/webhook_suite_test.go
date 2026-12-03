@@ -140,7 +140,7 @@ var _ = BeforeSuite(func() {
 	Expect(clientset).NotTo(BeNil())
 	namespace := &corev1.Namespace{
 		ObjectMeta: metav1.ObjectMeta{
-			Name: "services",
+			Name: "services", //nolint:goconst
 		},
 	}
 	_, err = clientset.CoreV1().Namespaces().Create(ctx, namespace, metav1.CreateOptions{})

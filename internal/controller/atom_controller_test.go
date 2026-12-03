@@ -181,8 +181,7 @@ var _ = Describe("Testing Atom Controller", func() {
 			Expect(originalMinReadySeconds).Should(Not(Equal(expectedMinReadySeconds)))
 
 			By("Altering the Deployment")
-			err := k8sClient.Patch(ctx, deployment, client.RawPatch(types.MergePatchType, []byte(
-				fmt.Sprintf(`{"spec": {"minReadySeconds": %d}}`, expectedMinReadySeconds))))
+			err := k8sClient.Patch(ctx, deployment, client.RawPatch(types.MergePatchType, fmt.Appendf(nil, `{"spec": {"minReadySeconds": %d}}`, expectedMinReadySeconds)))
 			Expect(err).NotTo(HaveOccurred())
 
 			By("Verifying that the Deployment was altered")
@@ -223,8 +222,7 @@ var _ = Describe("Testing Atom Controller", func() {
 			Expect(ok).To(BeFalse())
 
 			By("Adding new label to deployment")
-			err := k8sClient.Patch(ctx, deployment, client.RawPatch(types.MergePatchType, []byte(
-				fmt.Sprintf(`{"metadata": {"labels": {"%s": "%s"}}}`, externalLabel, externalLabel))))
+			err := k8sClient.Patch(ctx, deployment, client.RawPatch(types.MergePatchType, fmt.Appendf(nil, `{"metadata": {"labels": {"%s": "%s"}}}`, externalLabel, externalLabel)))
 			Expect(err).NotTo(HaveOccurred())
 
 			By("Verifying that the Deployment was altered")

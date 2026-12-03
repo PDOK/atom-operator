@@ -63,6 +63,7 @@ var TestLanguage = "NL"
 var TestTitle = "test_title"
 var TestBlobKey = "public/testme/selfservice/test.gml"
 
+//nolint:goconst
 func getTestAtomV2() *Atom {
 
 	return &Atom{

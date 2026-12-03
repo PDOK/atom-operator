@@ -27,7 +27,7 @@ func (atom *Atom) ValidateCreate(c client.Client) ([]string, error) {
 	}
 
 	return warnings, apierrors.NewInvalid(
-		schema.GroupKind{Group: "pdok.nl", Kind: "Atom"},
+		schema.GroupKind{Group: "pdok.nl", Kind: "Atom"}, //nolint:goconst
 		atom.Name, allErrs)
 }
 

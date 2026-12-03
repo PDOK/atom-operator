@@ -271,7 +271,7 @@ var _ = Describe("Atom Webhook", func() {
 			o := v1.OwnerInfo{
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      ownerRef,
-					Namespace: "services",
+					Namespace: "services", //nolint:goconst
 				},
 			}
 

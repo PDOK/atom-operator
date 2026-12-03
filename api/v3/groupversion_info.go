@@ -29,22 +29,28 @@ package v3
 
 import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	"sigs.k8s.io/controller-runtime/pkg/scheme"
 )
 
 var (
 	// GroupVersion is group version used to register these objects.
-	GroupVersion = schema.GroupVersion{Group: "pdok.nl", Version: "v3"}
+	GroupVersion = schema.GroupVersion{Group: "pdok.nl", Version: "v3"} //nolint:goconst
 
 	// SchemeBuilder is used to add go types to the GroupVersionKind scheme.
-	SchemeBuilder = &scheme.Builder{GroupVersion: GroupVersion}
+	SchemeBuilder = runtime.NewSchemeBuilder(addKnownTypes)
 
 	// AddToScheme adds the types in this group-version to the given scheme.
 	AddToScheme = SchemeBuilder.AddToScheme
 
 	TypeMeta = metav1.TypeMeta{
-		Kind:       "Atom",
+		Kind:       "Atom", //nolint:goconst
 		APIVersion: GroupVersion.String(),
 	}
 )
+
+func addKnownTypes(scheme *runtime.Scheme) error {
+	scheme.AddKnownTypes(GroupVersion, &Atom{}, &AtomList{})
+	metav1.AddToGroupVersion(scheme, GroupVersion)
+	return nil
+}
