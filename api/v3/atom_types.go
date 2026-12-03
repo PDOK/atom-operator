@@ -255,10 +255,6 @@ type AtomList struct {
 	Items           []Atom `json:"items"`
 }
 
-func init() {
-	SchemeBuilder.Register(&Atom{}, &AtomList{})
-}
-
 func SetBaseURL(atomBaseURL string) {
 	baseURL = strings.TrimSuffix(atomBaseURL, "/")
 }

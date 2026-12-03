@@ -97,7 +97,7 @@ func getServiceEntries(atom pdoknlv3.Atom, ownerInfo smoothoperatorv1.OwnerInfo)
 		alternateLink := atomfeed.Link{
 			Rel:   "alternate",
 			Href:  id,
-			Type:  "application/atom+xml",
+			Type:  "application/atom+xml", //nolint:goconst
 			Title: escapeQuotes(datasetFeed.Title),
 		}
 		links = append(links, alternateLink)
